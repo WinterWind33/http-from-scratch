@@ -1,0 +1,31 @@
+{
+    "files.encoding": "utf8",
+    "files.eol": "\n",
+    "files.insertFinalNewline": true,
+    "files.trimTrailingWhitespace": true,
+
+    "editor.formatOnSave": true,
+    "editor.rulers": [100],
+
+    "[cpp]": {
+        "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd"
+    },
+
+    // clangd does the IntelliSense, from build/compile_commands.json. cpptools is only the debugger.
+    "C_Cpp.intelliSenseEngine": "disabled",
+
+    // Visual Studio generators don't write compile_commands.json.
+    "cmake.generator": "Ninja",
+    "cmake.sourceDirectory": "${workspaceFolder}",
+    "cmake.buildDirectory": "${workspaceFolder}/build",
+    "cmake.configureArgs": [
+        "-DHFS_BUILD_TESTS=ON"
+    ],
+    "cmake.ctestArgs": ["--output-on-failure"],
+
+    "search.exclude": {
+        "**/build": true,
+        "**/bin": true,
+        "**/lib": true
+    }
+}
