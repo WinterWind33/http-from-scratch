@@ -1,0 +1,54 @@
+# Build trees
+build/
+out/
+cmake-build-*/
+
+# Output directories
+bin/
+lib/
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+CMakeUserPresets.json
+cmake_install.cmake
+install_manifest.txt
+compile_commands.json
+CTestTestfile.cmake
+Testing/
+_deps/
+
+# Compiled objects and binaries
+*.o
+*.obj
+*.lo
+*.slo
+*.gch
+*.pch
+*.d
+*.so
+*.so.*
+*.dylib
+*.dll
+*.a
+*.lib
+*.exe
+*.out
+*.app
+*.pdb
+*.ilk
+*.exp
+
+# Editors and IDEs
+# .vscode/ is shared; the workspace file is personal
+*.code-workspace
+.vs/
+.idea/
+.cache/
+*.swp
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
