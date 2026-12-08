@@ -51,9 +51,10 @@ following the RFCs.
 - **From scratch means from scratch.** Only the OS socket API (Winsock 2, POSIX sockets) and the
   C++ standard library. No HTTP, URL, TLS, crypto, JSON or networking libraries in the product.
   Catch2 in the tests is fine.
-- **Agents don't write code here.** Not a line: no sources, tests, build files, CI or scripts, and no
-  patches or ready-to-paste solutions in chat or reviews. The initial build scaffold was generated;
-  everything since is written by hand.
+- **Agents don't write code here.** Not a line: no sources, tests, build files or scripts (if not
+  for CI jobs), and no patches or ready-to-paste solutions in chat or reviews. The initial build
+  scaffold was generated; everything since is written by hand. Eventually, CI files can be touched
+  when requested.
 - **What agents do:** review (correctness first, then C++ idioms, etc), explain
   concepts, point to the RFC section that answers a question, and help find a bug by asking and
   narrowing down, not by fixing it. Docs can be edited when he asks.
