@@ -16,6 +16,7 @@ set(HFS_CXX_STANDARD 23 CACHE STRING "C++ standard used to build HTTPFromScratch
 set_property(CACHE HFS_CXX_STANDARD PROPERTY STRINGS 17 20 23 26)
 
 option(HFS_BUILD_TESTS "Build the HTTPFromScratch test suite" ${PROJECT_IS_TOP_LEVEL})
+option(HFS_BUILD_EXAMPLES "Build the examples" OFF)
 option(HFS_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
 
 # ---------------------------------------------------------------------------
@@ -87,6 +88,10 @@ add_subdirectory(src/http-from-scratch)
 if(HFS_BUILD_TESTS)
   enable_testing()
   add_subdirectory(tests)
+endif()
+
+if(HFS_BUILD_EXAMPLES)
+  add_subdirectory(examples)
 endif()
 
 message(STATUS "HTTPFromScratch ${HFS_VERSION} | C++${HFS_CXX_STANDARD} | tests: ${HFS_BUILD_TESTS}")
