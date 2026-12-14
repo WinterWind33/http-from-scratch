@@ -3,7 +3,9 @@
 // C++ STL
 #include <cerrno>
 #include <iostream>
+#include <string_view>
 #include <system_error>
+#include <vector>
 
 #ifdef _WIN32
 #else
@@ -28,6 +30,21 @@ void* get_in_addr(sockaddr_storage* const sa) {
     }
     return &(((struct sockaddr_in6*)sa)->sin6_addr);
 }
+
+void echo_client(const int clientSocket) {
+    std::vector<std::byte> bytesIn{};
+    bytesIn.reserve(1500);
+
+    if (recv(clientSocket, bytesIn.data(), 1500, 0)) {
+        send(clientSocket, bytesIn.data(), bytesIn.size(), 0);
+    }
+
+    close(clientSocket);
+}
+
+constexpr std::string_view TEST_HTML{
+    "<html><title>Hello, world!</title><body>Polar bear</body></html>"};
+
 } // namespace
 
 int main() {
@@ -90,18 +107,10 @@ int main() {
         inet_ntop(clientAddr.ss_family, get_in_addr(&clientAddr), ipv6Str.data(), INET6_ADDRSTRLEN);
         std::cout << "[INFO] Got connection from " << ipv6Str << '\n';
 
-        if (!fork()) {
-            // WE are in the child process
-            close(serverSocket);
-            if (send(clientSocket, "Hello, world!", 13, 0) == -1) {
-                std::cout << "-- [ERROR] failed to send an hello world to the client.\n";
-            }
-            close(clientSocket);
-            exit(0);
-        }
-
-        close(clientSocket);
+        echo_client(clientSocket);
     }
+
+    close(serverSocket);
 
     return 0;
 }
