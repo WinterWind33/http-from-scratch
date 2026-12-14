@@ -6,6 +6,7 @@
 
 #ifdef _WIN32
 #else
+#include <arpa/inet.h>
 #include <netdb.h>
 #include <netinet/in.h>
 #include <sys/socket.h>
@@ -31,15 +32,15 @@ int main() {
     }
 
     // After getting the address info, we can bind to the first address
-    int socketDescriptor{-1};
+    int serverSocket{-1};
     for (addrinfo* info{outAddr}; info != nullptr; info = info->ai_next) {
-        socketDescriptor = socket(info->ai_family, info->ai_socktype, info->ai_protocol);
-        if (socketDescriptor == -1) {
+        serverSocket = socket(info->ai_family, info->ai_socktype, info->ai_protocol);
+        if (serverSocket == -1) {
             continue;
         }
 
-        if (int result{bind(socketDescriptor, info->ai_addr, info->ai_addrlen)}; result == 1) {
-            close(socketDescriptor);
+        if (int result{bind(serverSocket, info->ai_addr, info->ai_addrlen)}; result == 1) {
+            close(serverSocket);
             std::cout << "[ERROR] Could not bind with the selected socket.\n";
             continue;
         }
@@ -47,7 +48,7 @@ int main() {
         break;
     }
 
-    if (socketDescriptor == -1) {
+    if (serverSocket == -1) {
         std::cout << "[FATAL] Could not find a valid addrinfo to work with.\n";
         return 1;
     }
@@ -55,11 +56,39 @@ int main() {
     freeaddrinfo(outAddr);
     outAddr = nullptr;
 
-    if (listen(socketDescriptor, 10) == -1) {
+    if (listen(serverSocket, 10) == -1) {
         std::cout << "[FATAL] Could not listen to the given port.\n";
     }
 
     std::cout << "[INFO] Server is up and running.\n";
+    std::string ipv6Str{};
+    ipv6Str.resize(INET6_ADDRSTRLEN, 0);
+
+    while (true) {
+        sockaddr_storage clientAddr{};
+        socklen_t sockLength{sizeof(clientAddr)};
+        int clientSocket{
+            accept(serverSocket, reinterpret_cast<sockaddr*>(&clientAddr), &sockLength)};
+        if (clientSocket == -1) {
+            std::cout << "[ERROR] Failed to accept a client.\n";
+            continue;
+        }
+
+        inet_ntop(clientAddr.ss_family, &clientAddr, ipv6Str.data(), INET6_ADDRSTRLEN);
+        std::cout << "[INFO] Got connection from " << ipv6Str << '\n';
+
+        if (!fork()) {
+            // WE are in the child process
+            close(serverSocket);
+            if (send(clientSocket, "Hello, world!", 13, 0) == -1) {
+                std::cout << "-- [ERROR] failed to send an hello world to the client.\n";
+            }
+            close(clientSocket);
+            exit(0);
+        }
+
+        close(clientSocket);
+    }
 
     return 0;
 }
