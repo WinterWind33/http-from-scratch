@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Andrea Ballestrazzi
 
 // C++ STL
+#include <cerrno>
 #include <iostream>
 #include <system_error>
 
@@ -19,6 +20,16 @@ int main() {
     return 0;
 }
 #else
+
+namespace {
+void* get_in_addr(sockaddr_storage* const sa) {
+    if (sa->ss_family == AF_INET) {
+        return &(((struct sockaddr_in*)sa)->sin_addr);
+    }
+    return &(((struct sockaddr_in6*)sa)->sin6_addr);
+}
+} // namespace
+
 int main() {
     constexpr addrinfo hints{
         .ai_flags = AI_PASSIVE,
@@ -39,9 +50,11 @@ int main() {
             continue;
         }
 
-        if (int result{bind(serverSocket, info->ai_addr, info->ai_addrlen)}; result == 1) {
+        if (int result{bind(serverSocket, info->ai_addr, info->ai_addrlen)}; result == -1) {
             close(serverSocket);
             std::cout << "[ERROR] Could not bind with the selected socket.\n";
+            std::cout << "\terror: " << std::system_error{errno, std::system_category()}.what();
+            serverSocket = -1;
             continue;
         }
 
@@ -74,7 +87,7 @@ int main() {
             continue;
         }
 
-        inet_ntop(clientAddr.ss_family, &clientAddr, ipv6Str.data(), INET6_ADDRSTRLEN);
+        inet_ntop(clientAddr.ss_family, get_in_addr(&clientAddr), ipv6Str.data(), INET6_ADDRSTRLEN);
         std::cout << "[INFO] Got connection from " << ipv6Str << '\n';
 
         if (!fork()) {

@@ -11,6 +11,25 @@
       "stopAtEntry": false,
       "console": "integratedTerminal",
       "preLaunchTask": "CMake: build"
+    },
+    {
+      "name": "(Linux) Debug echo-server",
+      "type": "cppdbg",
+      "request": "launch",
+      "program": "${workspaceFolder}/bin/hfs-example-echo-server",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "stopAtEntry": false,
+      "externalConsole": false,
+      "MIMode": "gdb",
+      "setupCommands": [
+        {
+          "description": "Enable pretty-printing for gdb",
+          "text": "-enable-pretty-printing",
+          "ignoreFailures": true
+        }
+      ],
+      "preLaunchTask": "CMake: build"
     }
   ]
 }
