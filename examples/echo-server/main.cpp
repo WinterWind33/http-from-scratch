@@ -33,10 +33,18 @@ void* get_in_addr(sockaddr_storage* const sa) {
 
 void echo_client(const int clientSocket) {
     std::vector<std::byte> bytesIn{};
-    bytesIn.reserve(1500);
+    bytesIn.resize(1500);
 
-    if (recv(clientSocket, bytesIn.data(), 1500, 0)) {
-        send(clientSocket, bytesIn.data(), bytesIn.size(), 0);
+    for (auto bytesReceived{recv(clientSocket, bytesIn.data(), 1500, 0)}; bytesReceived > 0;
+         bytesReceived = recv(clientSocket, bytesIn.data(), 1500, 0)) {
+        for (ssize_t sentBytes{}; sentBytes < bytesReceived;) {
+            const auto sr =
+                send(clientSocket, bytesIn.data() + sentBytes, bytesReceived - sentBytes, 0);
+            if (sr == -1) {
+                break;
+            }
+            sentBytes += sr;
+        }
     }
 
     close(clientSocket);
@@ -88,27 +96,25 @@ int main() {
 
     if (listen(serverSocket, 10) == -1) {
         std::cout << "[FATAL] Could not listen to the given port.\n";
+        return 1;
     }
 
     std::cout << "[INFO] Server is up and running.\n";
     std::string ipv6Str{};
     ipv6Str.resize(INET6_ADDRSTRLEN, 0);
 
-    while (true) {
-        sockaddr_storage clientAddr{};
-        socklen_t sockLength{sizeof(clientAddr)};
-        int clientSocket{
-            accept(serverSocket, reinterpret_cast<sockaddr*>(&clientAddr), &sockLength)};
-        if (clientSocket == -1) {
-            std::cout << "[ERROR] Failed to accept a client.\n";
-            continue;
-        }
-
-        inet_ntop(clientAddr.ss_family, get_in_addr(&clientAddr), ipv6Str.data(), INET6_ADDRSTRLEN);
-        std::cout << "[INFO] Got connection from " << ipv6Str << '\n';
-
-        echo_client(clientSocket);
+    sockaddr_storage clientAddr{};
+    socklen_t sockLength{sizeof(clientAddr)};
+    int clientSocket{accept(serverSocket, reinterpret_cast<sockaddr*>(&clientAddr), &sockLength)};
+    if (clientSocket == -1) {
+        std::cout << "[ERROR] Failed to accept a client.\n";
+        return 1;
     }
+
+    inet_ntop(clientAddr.ss_family, get_in_addr(&clientAddr), ipv6Str.data(), INET6_ADDRSTRLEN);
+    std::cout << "[INFO] Got connection from " << ipv6Str << '\n';
+
+    echo_client(clientSocket);
 
     close(serverSocket);
 
