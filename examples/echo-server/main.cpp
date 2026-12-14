@@ -13,6 +13,11 @@
 #include <unistd.h>
 #endif // _WIN32
 
+#ifdef _WIN32
+int main() {
+    return 0;
+}
+#else
 int main() {
     constexpr addrinfo hints{
         .ai_flags = AI_PASSIVE,
@@ -58,3 +63,4 @@ int main() {
 
     return 0;
 }
+#endif // _WIN32
