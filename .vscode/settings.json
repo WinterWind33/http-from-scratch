@@ -39,7 +39,7 @@
   "cmake.generator": "Ninja",
   "cmake.sourceDirectory": "${workspaceFolder}",
   "cmake.buildDirectory": "${workspaceFolder}/build",
-  "cmake.configureArgs": ["-DHFS_BUILD_TESTS=ON"],
+  "cmake.configureArgs": ["-DHFS_BUILD_TESTS=ON", "-DHFS_BUILD_EXAMPLES=ON"],
   "cmake.ctestArgs": ["--output-on-failure"],
 
   "search.exclude": {
